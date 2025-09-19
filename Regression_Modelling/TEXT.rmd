@@ -1,0 +1,259 @@
+data1 <- read.csv("C:\\Users\\STEVE\\OneDrive\\Desktop\\courses\\3.2\\loan_default.csv")
+head(data1)
+
+
+
+---
+  title: 'CLOUD'
+author: "Stephen_Njoroge"
+date: "2024-07-26"
+output: html_document
+---
+  
+  #Text Mining
+  This method allows us to highlight the most frequently used word in a paragraph of text.
+After mining the text my output can be inform of word cloud,word frequency plot, or term association.
+ADV: simple in communicating qualitaive findings in terms of words.
+
+
+```{R warning=FALSE}
+library("tm")
+library("SnowballC")
+library("wordcloud")
+library("RColorBrewer")
+```
+
+#Read the text file 
+```{R}
+text = read.delim("C:\\Users\\STEVE\\OneDrive\\Documents\\I have a dream.txt")
+```
+
+#List of Texts: You have a list of text documents.
+#VectorSource: A way to tell R that this list is your source of text data.
+#Corpus: An organized collection of documents ready foranalysis.
+
+# Why Use a Corpus?
+-A Corpus allows you to:
+  
+  (i). Preprocess text data (e.g., remove punctuation, convert to                                  lower case, remove stop words).
+(ii). Perform text analysis and manipulation.
+(iii). Create a Document-Term Matrix (DTM) or Term-Document     
+Matrix (TDM) for further analysis
+
+
+#EXAMPLE
+```{R}
+# Sample text data
+text <- c("This is the first document.",
+          "This document is the second document.",
+          "And this is the third one.",
+          "Is this the first document?")
+text
+```
+
+# Create a corpus from the text data
+##Corpus, is a collection of documents ready for text analysis.
+```{R}
+docs <- Corpus(VectorSource(text))
+inspect(docs)
+```
+
+# Preprocessing: Convert to lower case, remove punctuation and stopwords
+
+#Line 1: Convert Text to Lowercase
+```{R}
+docs <- tm_map(docs, content_transformer(tolower))
+inspect(docs)
+```
+##tm_map: Applies a function to each document in the corpus.
+##content_transformer(tolower): Converts the text of each                                       document to lowercase.
+
+# `Purpose:Standardizes the text to lowercase to ensure that words like "Document" and "document" are treated as the same word during analysis.
+
+#Detailed Steps:
+##content_transformer(tolower): Wraps the tolower function (which converts text to lowercase) in a way that it can be applied to the content of each document.
+##tm_map(docs, content_transformer(tolower)): Applies the transformation to each document in the docs corpus.
+
+#Line 2: Remove Punctuation
+```{R}
+docs <- tm_map(docs, removePunctuation)
+inspect(docs)
+```
+##tm_map: Applies a function to each document in the corpus.
+##removePunctuation: Removes punctuation marks from the text.
+#Purpose: Cleans the text by removing punctuation marks, which are generally not useful for text analysis (unless analyzing punctuation is the goal).
+
+#Line 3: Remove Stopwords
+```{R}
+docs <- tm_map(docs, removeWords, stopwords("english"))
+inspect(docs)
+```
+##tm_map: Applies a function to each document in the corpus.
+##removeWords: Removes specific words from the text.
+##stopwords("english"): A predefined list of common words (like "and", "the", "is") in English that are typically not useful for text analysis
+
+#Purpose:Removes common words that do not carry significant meaning for most text analysis tasks, helping to focus on more meaningful words.
+
+#Detailed Steps:
+##stopwords("english"): Retrieves(to get and bring back) a list    of English stopwords.
+##removeWords: Function that removes specified words from the text.
+##tm_map(docs, removeWords, stopwords("english")): Applies this function to remove stopwords from each document in the docs corpus.
+
+# Inspect the processed corpus
+```{R}
+inspect(docs)
+```
+
+#Line 1: Create a Document-Term Matrix
+
+```{R}
+dtm <- DocumentTermMatrix(docs)
+inspect(dtm)
+```
+
+##What it does:Creates a Document-Term Matrix (DTM) from the corpus docs.
+##Detailed Steps:
+###TermDocumentMatrix: This function from the tm package converts the corpus into a matrix where:
+####Rows represent terms (words).
+####Columns represent documents.
+####Entries in the matrix represent the frequency of a term in a document
+##Purpose:To structure the text data in a numerical format that can be used for further analysis and visualization.
+
+#Line 2: Convert the DTM to a Matrix
+```{R}
+m <- as.matrix(dtm)
+m
+```
+#What it does:Converts the Document-Term Matrix (DTM) into a regular matrix.
+#Detailed Steps:
+##as.matrix: This function converts the DTM, which is a special type of matrix, into a standard R matrix.
+#Purpose:
+
+##to make it easier to manipulate and perform operations on the matrix.
+##Analysis: The matrix format is useful for various text analysis tasks, such as computing term frequencies, generating word clouds, performing clustering, or applying machine learning algorithms
+##Visualization: It can be used for visualizations like heatmaps to show term frequencies across documents.
+
+
+#Line 3: Sum Word Frequencies Across All Documents.
+```{R}
+word_freqs <- sort(rowSums(m), decreasing = TRUE)
+word_freqs
+```
+##What it does:Calculates the total frequency of each word across all documents and sorts them in decreasing order.
+##Detailed Steps:
+###rowSums(m): This function computes the sum of values in each row of the matrix m, effectively summing the frequencies of each term across all documents.
+###sort(..., decreasing = TRUE): This function sorts the resulting sums in descending order (from highest to lowest frequency).
+##Purpose:To get a list of words sorted by their overall frequency in the corpus, with the most frequent words first.
+
+#Line 4: Create a Data Frame of Words and Their Frequencies
+```{R}
+dm <- data.frame(word = names(word_freqs), freq = word_freqs)
+dm
+```
+##What it does:Creates a data frame with two columns: word and freq
+##Detailed Steps:
+###names(word_freqs): Extracts the names (terms) from the sorted word frequencies.
+###word_freqs: The sorted frequencies themselves.
+###data.frame(...): Combines these into a data frame where:
+####word column contains the terms.
+####freq column contains the corresponding frequencies.
+##Purpose:To create a structured format that pairs each word with its frequency, suitable for further analysis or visualization, such as creating a word cloud.
+
+#1.Setting the Seed
+```{R}
+set.seed(1234)
+```
+##Purpose: Ensures that the word cloud is reproducible.
+##Effect: By setting a seed, you make sure that every time you run this code with the same seed, you get the same word cloud output. This is useful for consistency in results, especially when sharing or documenting your analysis.
+
+#2.Creating the Word Cloud
+```{R}
+wordcloud(words = dm$word, freq = dm$freq, min.freq = 1,
+          max.words = 100, random.order = FALSE, rot.per = 0.35, 
+          colors = brewer.pal(8, "Dark2"))
+```
+##Parameters:
+###words = dm$word:
+####Description: Specifies the words to be displayed in the word cloud.
+####Source: dm$word refers to the words from the data frame dm which was created previously.
+
+###freq = dm$freq:
+####Description: Specifies the frequencies of the words.
+####Source: dm$freq refers to the frequencies of each word, also from the data frame dm.
+
+###min.freq = 1:
+####Description: Minimum frequency of words to be included in the word cloud.
+####Effect: Only words that appear at least once (frequency ≥ 1) will be included in the word cloud.
+
+###max.words = 100:
+####Description: Maximum number of words to display in the word cloud.
+####Effect: Limits the word cloud to the top 100 most frequent words. If there are fewer than 100 words, all words will be displayed.
+
+###random.order = FALSE:
+####Description: Determines the arrangement of words.
+####Effect: If FALSE, words will be arranged based on frequency (most frequent words appear more prominently). If TRUE, words are placed randomly.
+
+###rot.per = 0.35:
+####Description: Proportion of words that are rotated.
+####Effect: 35% of the words will be displayed with a 90-degree rotation. This adds variety and makes the word cloud more visually appealing.
+
+###colors = brewer.pal(8, "Dark2"):
+####Description: Specifies the color palette for the words.
+####Source: brewer.pal(8, "Dark2") uses the RColorBrewer package to get a palette of 8 colors from the "Dark2" palette.
+####Effect: Words will be colored using this palette, providing a visually distinct and attractive color scheme.
+
+#Read the text file 
+```{R warning=FALSE}
+text = read.delim("C:\\Users\\STEVE\\OneDrive\\Documents\\I have a dream.txt")
+```
+
+#loading the required packages
+```{R}
+library("tm")
+library("SnowballC")
+library("wordcloud")
+library("RColorBrewer")
+```
+
+#transforming the text into a corpus via vector sourse.
+##vectorsource:tells r this is the source of text data I want to analyze.
+##corpus:organised collection of text data ready for analysis
+```{R}
+text1 <- Corpus(VectorSource(text))
+```
+
+```{R warning=FALSE}
+text1 <- tm_map(text1, content_transformer(tolower)) #tranform all text data to lower case.
+text1 <- tm_map(text1, removePunctuation)#removes punctuations from the text data.
+text1 <- tm_map(text1, removeWords, stopwords("English")) #remove English stopwords
+text1 <- tm_map(text1, removeNumbers)#removes numbers from the text data
+text1 <- tm_map(text1, removeWords, c("blabla1", "blabla2"))#removes specific words
+text1 <- tm_map(text1, stripWhitespace)
+text1 <- tm_map(text1, stemDocument)
+```
+
+```{R}
+DTM <- TermDocumentMatrix(text1)#creating a document term matrix of text1
+M <- as.matrix(DTM)#tranform the dtm to a normal r matrix
+V <- sort(rowSums(M), decreasing = TRUE)#adds rows of M and arrage the word matrix into a decreasind order
+D <- data.frame(word = names(V), freq=V)
+head(D,10)
+```
+
+```{R}
+set.seed(1234)
+wordcloud(words = D$word, freq = D$freq, min.freq = 1, 
+          max.words = 200, random.order = F, rot.per = 0.35,
+          colors = brewer.pal(8,"Dark2"))
+```
+```{R}
+findFreqTerms(DTM, lowfreq = 15)
+```
+```{R}
+findAssocs(DTM, terms = "freedom", corlimit = 0.3)
+```
+```{R}
+barplot(D[1:10,]$freq, las = 2, names.arg = D[1:10,]$word,
+        col ="lightblue", main ="Most frequent words",
+        ylab = "Word frequencies")
+```

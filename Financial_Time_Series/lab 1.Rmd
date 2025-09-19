@@ -1,0 +1,128 @@
+---
+title: "LAB 1"
+author: "Stephen_Njoroge"
+date: "2025-01-22"
+output: html_document
+---
+
+
+
+```{r}
+
+# Import the data
+crypto_data <- read.csv(
+  "C:\\Users\\STEVE\\OneDrive\\Desktop\\cryptodata.csv", 
+  header =    TRUE
+  )
+
+# View the first few rows of the data
+head(crypto_data)
+
+# Check the structure of the dataset
+str(crypto_data)
+
+# Remove multiple columns by name
+crypto_data <- crypto_data[
+  , !colnames(crypto_data) %in% c(
+    "X","X.1","X.2","X.3","X.4","X.4","X.5","X.6","X.7"
+    )
+  ]
+```
+
+
+```{r}
+str(crypto_data)
+summary(crypto_data)
+```
+```{r}
+colnames <- c("Litecoin", "Namecoin", "peercoin", "Dogecoin", "Monero")
+
+# Check for missing or non-finite values
+sapply(crypto_data[colnames], function(x) sum(!is.finite(x)))  # Count non-finite values
+```
+
+
+```{r}
+
+
+# Remove rows with NA values
+crypto_data <- na.omit(crypto_data)
+```
+
+
+```{r}
+summary(crypto_data$Date)
+
+```
+
+
+
+```{r}
+str(crypto_data)
+summary(crypto_data)
+
+
+```
+
+
+
+
+
+```{r}
+crypto_data$Date <- as.Date(crypto_data$Date, format = "%Y-%m-%d") # Adjust format as necessary
+```
+
+
+
+```{r}
+sum(is.na(crypto_data$Date))
+
+```
+
+
+```{r}
+crypto_data <- na.omit(crypto_data)
+
+```
+
+
+
+```{r}
+sapply(crypto_data[, c(
+  "Litecoin", "Namecoin", "peercoin", "Dogecoin", "Monero"
+  )],
+  function(x) sum(is.na(as.numeric(x))))
+
+```
+
+
+
+```{r}
+# Load necessary library
+library(ggplot2)
+
+# Convert the Date column to Date format
+crypto_data$Date <- as.Date(crypto_data$Date, format = "%Y-%m-%d")
+
+# Example column names (replace with your actual column names for the cryptocurrencies)
+# Let's assume the dataset has these columns: Date, Bitcoin, Ethereum, Litecoin, Ripple, Cardano
+
+# Create a time series plot for each cryptocurrency
+ggplot(data = crypto_data, aes(x = Date)) +
+  geom_line(aes(y = Litecoin, color = "Litecoin")) +
+  geom_line(aes(y = Namecoin, color = "Namecoin")) +
+  geom_line(aes(y = peercoin, color = "peercoin")) +
+  geom_line(aes(y = Dogecoin, color = "Dogecoin")) +
+  geom_line(aes(y = Monero, color = "Monero")) +
+  labs(title = "Daily Cryptocurrency Exchange Rates",
+       x = "Date",
+       y = "Exchange Rate",
+       color = "Cryptocurrency") +
+  theme_minimal()
+
+# Comment on the characteristics of financial time series:
+# - Are there trends or seasonality?
+# - Is there high or low volatility?
+# - Are there any obvious outliers or sharp changes?
+
+```

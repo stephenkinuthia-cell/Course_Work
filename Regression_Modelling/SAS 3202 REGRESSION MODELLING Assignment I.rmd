@@ -1,0 +1,191 @@
+---
+title: "SAS 3202: REGRESSION MODELLING"
+author: "assignment 1"
+date: "2024, JULY, 22"
+---
+
+| NAMES            | Reg_NO.           |
+|------------------|-------------------|
+| Stephen kinuthia | S030-01-1927/2022 |
+| Nahashon Maina   | S030-01-1908/2022 |
+| Orange Wamucii   | S030-01-1907/2022 |
+
+#Question 1
+
+\##(i) Write the R code to enter the above data.
+
+-   <div>
+
+    ```{r}
+    age <- c(18, 23, 25, 35, 65, 54, 34, 56, 72,
+             19, 23, 42, 18, 39, 37)
+    max_rate <- c(202, 186, 187, 180, 156, 169,
+                  174, 172, 153, 199, 193, 174, 
+                  198, 183, 178)
+    data <- data.frame(age, max_rate)
+    ```
+
+    </div>
+
+\##(ii) Plot the fitted line for the regression of Max Rate on Age and comment on the results.
+
+-   <div>
+
+    ```{r}
+    library(ggplot2)
+    model <- lm(max_rate ~ age, data = data)
+    ggplot(data, aes(x = age, y = max_rate)) +
+      geom_point() +
+      geom_smooth(method = "lm", col = "blue") +
+      labs(title = "Regression of Max Rate on Age",
+           x = "Age (years)", y = "Max Rate") +
+      theme_minimal()
+    ```
+
+    </div>
+
+Comments: The summary of the model provide the coefficients and
+
+R-squared value, which will help in understanding the relationship
+
+between age and max rate.
+
+\##(iii) A researcher reviews the plot in part (i) and suggests the slope
+
+```         
+  should be equal to -1. Calculate the p-value of a hypothesis
+
+  test for this suggestion, by creating a suitable test statistic.
+```
+
+-   <div>
+
+    ```{r}
+    t_value <- (coef(model)[2] + 1) / summary(model)$coefficients[2, 2]
+    p_value <- 2 * pt(-abs(t_value), df=length(age) - 2)
+    p_value
+    ```
+
+    </div>
+
+\##(v) Comment on the researcher's suggestion, using your answer to part (iii).
+
+Comments: p-value is low (\<0.05), we reject the hypothesis that the
+
+slope is uqual to -1 at the given significance level.
+
+#Question 2
+
+\##(i) \###(a).Construct a scatterplot of the data with alcohol consumption on the x-axis.
+
+-   <div>
+
+    ```{r}
+    load("C:\\Users\\STEVE\\OneDrive\\Desktop\\smoking_data.RData")
+    data2 <- data.frame(alcohol, cigarettes)
+    ggplot(data2, aes(x = alcohol, y = cigarettes)) +
+      geom_point() +
+      labs(title = "Alcohol vs Cigarette Consumption",
+           x = "Alcohol Consumption (litres/year)",
+           y = "Cigarette Consumption (per year)") +
+      theme_minimal()
+    ```
+
+    </div>
+
+\###(b).Comment on the relationship between the data on
+
+alcohol and cigarette consumption based on your plot in part (i)(a).
+
+Comments: The scatterplot provides a visual understanding of the
+
+relationship between alcohol and cigarette consumption.there is a
+
+positive linear relationship between alcohol and cigarette consumption.
+
+(ii) Calculate Pearson’s correlation coefficient between the data on
+
+     alcohol and cigarette consumption.
+
+-   <div>
+
+    ```{r}
+    correlation <- cor(alcohol, cigarettes)
+    correlation
+    ```
+
+    </div>
+
+\##(iii) Explain what the above code does and give a justification for its use.
+
+Explanation: The code removes the 6th and 16th data points from
+
+both the alcohol and cigarettes vectors.
+
+##iv \###(a).Construct a scatterplot with alcohol consumption on the x-axis.
+
+-   <div>
+
+    ```{r}
+    alcohol.2 <- alcohol [-c(6, 16)]
+    cigarettes.2 <- cigarettes [-c(6, 16)]
+    data2_mod <- data.frame(alcohol.2, cigarettes.2)
+    ggplot(data2_mod, aes(x = alcohol.2, y = cigarettes.2)) +
+      geom_point() +
+      labs(title = "Modified Alcohol vs Cigarette Consumption",
+            x = "Alcohol Consumption (litres/year)", 
+            y = "Cigarette Consumption (per year)") +
+      theme_minimal()
+    ```
+
+    </div>
+
+\###(b).Calculate Pearson's correlation coefficient between the
+
+new data on alcohol and cigarette consumption.
+
+-   <div>
+
+    ```{r}
+    correlation2 <- cor(alcohol.2, cigarettes.2)
+    correlation2
+    ```
+
+    </div>
+
+\###(c). Comment on your answers in parts (ii) and (iv)(b).
+
+Comments: The correlation between alcohol and cigarettes is
+
+strongly positively correlated after modifying the data.
+
+\##(v) Perform a hypothesis test for the null hypothesis that
+
+```         
+Pearson's population correlation coefficient is equal to zero,
+
+against the alternative that it is positive. You should report
+
+the p-value of the test and a clear conclusion.
+```
+
+-   <div>
+
+    ```{r}
+    test_result <- cor.test(alcohol.2, cigarettes.2, 
+                            alternative="greater")
+    p_value_test <- test_result$p.value
+    p_value_test
+    ```
+
+    </div>
+
+\##(vi) Comment on whether this report is justified based on your
+
+```         
+ analysis in parts (iv) and (v).
+```
+
+Comments: The p-value is less than 0.05 therefore reject the null
+
+hypothesis that Pearson's population correlation coefficient is equal to zero.

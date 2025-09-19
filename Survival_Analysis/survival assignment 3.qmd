@@ -1,0 +1,132 @@
+---
+title: "SURVIVAL ANALYSIS Assignment 3"
+format: pdf
+editor: visual
+---
+
+### Names
+
+Stephen Kinuthia S030-01-1927/2022
+
+Moses Maina S030-01-1926/2022
+
+### Question 1
+
+#### Data Source
+
+The data that we are using for this assignment is for Employee Attrition and Factors and it is obtained from kaggle website using the following link: (https://www.kaggle.com/datasets/thedevastator/employee-attrition-and-factors?.csv.)
+
+#### Data Description
+
+The data comprises of 1470 observations and contains 35 covariates some of which are, numbers of years at Company by the employee, employee attrition where yes indicates that the employee has left the company and no indicates that the employee has not left the company, age of the employees in years, employee’s gender wheather male or female, job satisifaction level 3 indicating less satisified and 4 most satisified, monthly income of the employee in usd, total working years, performance rating level where 1 indicates least performance rating and 4 highest performance rating, number companies the employee have Worked for, years since last promotion, and years in current role.
+
+### Question 2
+
+#### Table Of Kaplan-Meier Estimates For Survival Function
+
+```{r}
+#| label: Table for KM estimates
+#| echo: false
+#| message: false
+#| warning: false
+# Load necessary libraries
+library(survival)
+library(survminer)
+
+# Load the necessary library
+library(dplyr)
+
+# Read the CSV file 
+data <- read.csv(
+  "C:\\Users\\STEVE\\OneDrive\\Desktop\\project_info\\HR_Analytics.csv"
+  )
+
+# Convert Attrition to a binary event (1 if Yes, 0 if No)
+data$Attrition <- ifelse(data$Attrition == "Yes", 1, 0)
+
+# Define survival object: Time (YearsAtCompany) and Event (Attrition)
+surv_obj <- Surv(time = data$YearsAtCompany, event = data$Attrition)
+
+# Fit Kaplan-Meier survival curve
+km_fit <- survfit(surv_obj ~ 1, data = data)
+
+# Create a table for the Kaplan-Meier estimates
+km_table <- summary(km_fit)$table
+km_estimates <- data.frame(
+  Time = km_fit$time,
+  Survival_Probability = km_fit$surv,
+  Lower_CI = km_fit$lower,
+  Upper_CI = km_fit$upper,
+  Events = km_fit$n.event,
+  At_Risk = km_fit$n.risk
+)
+
+# Print Kaplan-Meier estimates table
+km_estimates
+
+```
+
+#### Plot of Kaplan-Meier survival curve with 95% piecewise confidence intervals
+
+```{r}
+#| label: KM Survival curve
+#| echo: false
+#| message: false
+#| warning: false
+#| paged-print: false
+# Plot Kaplan-Meier survival curve with 95% piecewise confidence intervals
+ggsurvplot(km_fit, data = data, 
+           conf.int = TRUE,          
+           # Show 95% confidence intervals
+           conf.int.style = "step",  
+           # Piecewise confidence intervals
+           pval = TRUE,              # Show p-value
+           risk.table = TRUE,        # Include risk table
+           title = "Kaplan-Meier Survival Curve for Employee Attrition",
+           xlab = "Years at Company",
+           ylab = "Survival Probability",
+           ggtheme = theme_minimal())
+```
+
+### Question 3
+
+#### Table for Nelson-Aalen estimator (Cumulative Hazard)
+
+```{r}
+#| label: Nelson-Aalen (Cumulative Hazard)
+#| echo: false
+#| message: false
+#| warning: false
+# Fit Nelson-Aalen estimator (Cumulative Hazard)
+na_fit <- survfit(surv_obj ~ 1, data = data, type = "fh")  
+# Fleming-Harrington = Nelson-Aalen
+
+# Extract cumulative hazard estimates
+na_estimates <- data.frame(
+  Time = na_fit$time,
+  Cumulative_Hazard = cumsum(na_fit$n.event / na_fit$n.risk),  # Nelson-Aalen estimator
+  Lower_CI = cumsum(na_fit$n.event / na_fit$n.risk) - 1.96 * sqrt(cumsum(na_fit$n.event / (na_fit$n.risk^2))), # Lower CI
+  Upper_CI = cumsum(na_fit$n.event / na_fit$n.risk) + 1.96 * sqrt(cumsum(na_fit$n.event / (na_fit$n.risk^2)))  # Upper CI
+)
+
+# Print the Nelson-Aalen estimates table
+na_estimates
+```
+
+#### Plot for Nelson-Aalen cumulative hazard function
+
+```{r}
+#| label: NA Cumulative Hazard Curve
+#| echo: false
+#| message: false
+#| warning: false
+# Plot Nelson-Aalen cumulative hazard function
+ggsurvplot(na_fit, data = data, 
+           fun = "cumhaz",       # Plot cumulative hazard
+           conf.int = TRUE,       # Show 95% confidence interval
+           conf.int.style = "step", # Piecewise confidence interval
+           title = "Nelson-Aalen Cumulative Hazard Estimate",
+           xlab = "Years at Company",
+           ylab = "Cumulative Hazard",
+           ggtheme = theme_minimal(
+```

@@ -1,0 +1,349 @@
+---
+title: "FTSA lab 1"
+format: pdf
+editor: visual
+---
+
+# Import the data
+
+## Import the data from Excel to the R platform and save as “nse20data.dat”.
+
+```{r}
+#| label: Data Import and Save
+#| echo: false
+#| message: false
+#| warning: false
+# Import data 
+nse20data <- readxl::read_excel(
+  "C:/Users/STEVE/OneDrive/Desktop/Copy of Crypto_data(1).xlsx", 
+  sheet = "Crypto currencies data"
+  )
+
+# Save the dataset in .dat format
+save(nse20data, file = "nse20data.dat")
+
+```
+
+```{r}
+#| label: Time Series Plot for each of the Five Exchange rate 
+#| echo: false
+#| message: false
+#| warning: false
+# Load necessary libraries
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+
+# Load the dataset (if not already in memory)
+load("nse20data.dat")
+
+# Convert the date column to Date format (assuming the column is named 'Date')
+nse20data$Date <- as.Date(nse20data$Date, format="%Y-%m-%d")
+
+# Select only the necessary columns (assuming five exchange rates exist)
+exchange_rates <- nse20data %>%
+  select(Date, Litecoin, Namecoin, peercoin, Dogecoin, Monero) 
+
+# Reshape data into long format for ggplot
+exchange_rates_long <- pivot_longer(exchange_rates, cols = -Date, names_to = "Currency", values_to = "Rate")
+
+
+# Create the faceted time series plot
+ggplot(exchange_rates_long, aes(x = Date, y = Rate)) +
+  geom_line(color = "blue", size = 1) +
+  facet_wrap(~Currency, scales = "free_y") +  # Each exchange rate in its own panel
+  labs(title = "Time Series of Five Exchange Rates",
+       x = "Date",
+       y = "Exchange Rate") +
+  theme_minimal() +
+  theme(strip.text = element_text(size = 12, face = "bold"))  
+
+```
+
+```{r}
+# Load necessary libraries
+library(ggplot2)
+library(dplyr)
+
+# Load the dataset (if not already in memory)
+load("nse20data.dat")
+
+# Convert the date column to Date format (assuming the column is named 'Date')
+nse20data$Date <- as.Date(nse20data$Date, format="%Y-%m-%d")  # Adjust format if needed
+
+# Select only the necessary columns (assuming five exchange rates exist)
+exchange_rates <- nse20data %>%
+  select(Date, Litecoin, Namecoin, peercoin, Dogecoin, Monero)
+
+# Reshape data for better visualization
+library(tidyr)
+exchange_rates_long <- pivot_longer(exchange_rates, cols = -Date, names_to = "Currency", values_to = "Rate")
+
+# Plot the time series for each exchange rate
+ggplot(exchange_rates_long, aes(x = Date, y = Rate, color = Currency)) +
+  geom_line(size = 1) +
+  labs(title = "Time Series of Five Exchange Rates",
+       x = "Date",
+       y = "Exchange Rate",
+       color = "Currency") +
+  theme_minimal() +
+  theme(legend.position = "top")
+
+```
+
+# simple returns in percentage
+
+## Express the five simple returns in percentages and compute the following basic summary statistics of these returns: sample mean, standard deviation, skewness, excess kurtosis, minimum, and maximum and summarize them in a table.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+# Load necessary libraries
+library(dplyr)
+library(moments)  # For skewness and kurtosis
+
+# Load the dataset (if not already in memory)
+load("nse20data.dat")
+
+# Convert Date column to Date format
+nse20data$Date <- as.Date(nse20data$Date, format="%Y-%m-%d")
+
+# Select only exchange rate columns (replace column names accordingly)
+exchange_rates <- nse20data %>%
+  select(Date, Litecoin, Namecoin, peercoin, Dogecoin, Monero)
+
+# Compute simple returns in percentages
+returns <- exchange_rates %>%
+  mutate(across(-Date, ~ (.-lag(.)) / lag(.) * 100, .names = "Return_{.col}")) %>%
+  select(-Date)  # Remove Date column for summary
+
+# Compute summary statistics
+summary_stats <- returns %>%
+  summarise(
+    Mean = sapply(., mean, na.rm = TRUE),
+    Std_Dev = sapply(., sd, na.rm = TRUE),
+    Skewness = sapply(., skewness, na.rm = TRUE),
+    Excess_Kurtosis = sapply(., function(x) kurtosis(x, na.rm = TRUE) - 3),
+    Min = sapply(., min, na.rm = TRUE),
+    Max = sapply(., max, na.rm = TRUE)
+  ) %>%
+  t()  # Transpose for a readable format
+
+# Convert to a proper data frame
+summary_stats_df <- as.data.frame(summary_stats)
+
+# Ensure column names are correctly assigned
+colnames(summary_stats_df) <- names(returns)
+
+# Add Statistic names as a separate column
+summary_stats_df$Statistic <- rownames(summary_stats_df)
+rownames(summary_stats_df) <- NULL  # Reset row names
+
+# Reorder columns to make "Statistic" the first column
+summary_stats_df <- summary_stats_df %>%
+  select(Statistic, everything())  # Moves 'Statistic' to the first position
+
+# Convert to tibble for better formatting (optional)
+library(tibble)
+summary_stats_df <- as_tibble(summary_stats_df)
+
+# Print the summary statistics table
+summary_stats_df <- summary_stats_df[,-2:-6]  
+summary_stats_df
+
+```
+
+## simple returns into log returns
+
+6.  Transform the simple returns into log returns. Compute the sample mean, variance, skewness, excess kurtosis, minimum, and maximum of the daily log returns.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+# Load necessary libraries
+library(dplyr)
+library(moments)  # For skewness and kurtosis
+
+# Load the dataset (if not already in memory)
+load("nse20data.dat")
+
+# Convert Date column to Date format
+nse20data$Date <- as.Date(nse20data$Date, format="%Y-%m-%d")
+
+# Select only exchange rate columns (replace column names accordingly)
+exchange_rates <- nse20data %>%
+  select(Date, Litecoin, Namecoin, peercoin, Dogecoin, Monero)
+
+# Compute log returns in percentages
+log_returns <- exchange_rates %>%
+  mutate(across(-Date, ~ log(.) - log(lag(.)), .names = "LogReturn_{.col}")) %>%
+  select(-Date)  # Remove Date column for summary
+
+# Compute summary statistics
+summary_log_returns <- log_returns %>%
+  summarise(
+    Mean = sapply(., mean, na.rm = TRUE),
+    Variance = sapply(., var, na.rm = TRUE),
+    Skewness = sapply(., skewness, na.rm = TRUE),
+    Excess_Kurtosis = sapply(., function(x) kurtosis(x, na.rm = TRUE) - 3),
+    Min = sapply(., min, na.rm = TRUE),
+    Max = sapply(., max, na.rm = TRUE)
+  ) %>%
+  t()  # Transpose for readability
+
+# Convert to a proper data frame
+summary_log_returns_df <- as.data.frame(summary_log_returns)
+colnames(summary_log_returns_df) <- names(log_returns)  # Rename columns
+summary_log_returns_df$Statistic <- rownames(summary_log_returns_df)
+rownames(summary_log_returns_df) <- NULL  # Reset row names
+
+# Reorder columns to make "Statistic" the first column
+summary_log_returns_df <- summary_log_returns_df %>%
+  select(Statistic, everything())
+
+# Print the summary statistics table
+summary_log_returns_df <- summary_log_returns_df[,-2:-6] 
+summary_log_returns_df
+```
+
+## Hypothesis Testing.
+
+7.  Let μ be the mean log return of exchange rates. Test H0 : μ = 0 versus Ha : μ̸ = 0. Compute the test statistic, its p-value and draw your conclusion. Are the sample means of log returns statistically different from zero? Use the 5% significance level to draw your conclusion and discuss their practical implications
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+# Load necessary libraries
+library(dplyr)
+
+# Perform one-sample t-test for each exchange rate log return
+t_test_results <- lapply(log_returns, function(x) {
+  test <- t.test(x, mu = 0, alternative = "two.sided", conf.level = 0.95)
+  return(data.frame(
+    Mean = mean(x, na.rm = TRUE), 
+    Std_Dev = sd(x, na.rm = TRUE),
+    Sample_Size = sum(!is.na(x)),
+    T_Statistic = as.numeric(test$statistic), 
+    P_Value = as.numeric(test$p.value)
+  ))
+})
+
+# Convert list to a dataframe
+t_summary <- do.call(rbind, t_test_results)
+
+# Ensure row names become a column
+t_summary <- t_summary %>%
+  mutate(Exchange_Rate = rownames(t_summary)) %>%
+  select(Exchange_Rate, everything())  # Ensure proper column order
+
+# Add Decision column based on 5% significance level
+t_summary <- t_summary %>%
+  mutate(Decision = ifelse(P_Value < 0.05, "Reject H0", "Fail to Reject H0"))
+
+# Print results
+t_summary <- t_summary[-1:-5,] 
+t_summary <- t_summary[,-1]
+t_summary
+```
+
+# Returns
+
+## Calculate Simple Returns
+
+```{r}
+#| include: false
+# Ensure necessary libraries are loaded
+library(dplyr)
+
+# Assume 'nse20data' is the original dataset with exchange rates
+# Calculate simple returns: (P_t - P_{t-1}) / P_{t-1}
+simple_returns <- nse20data %>%
+  mutate(across(where(is.numeric), ~ (.-lag(.)) / lag(.))) %>%
+  na.omit()  # Remove NA values
+
+
+```
+
+## Calculate Log Returns
+
+```{r}
+#| include: false
+# Log returns: log(P_t / P_{t-1})
+log_returns <- nse20data %>%
+  mutate(across(where(is.numeric), ~ log(.) - log(lag(.)))) %>%
+  na.omit()  # Remove NA values
+
+
+```
+
+## Histogram
+
+8.  Plot the Histogram of daily simple and log returns of the above data. Compare them with normal distributions that have the same mean and standard deviation.
+
+```{r}
+# Load necessary libraries
+library(ggplot2)
+library(gridExtra)  # For arranging multiple plots in a grid
+
+# Define a function to plot histogram with normal curve
+plot_histogram <- function(data, title) {
+  mean_val <- mean(data, na.rm = TRUE)
+  sd_val <- sd(data, na.rm = TRUE)
+  
+  ggplot(data = data.frame(Returns = data), aes(x = Returns)) +
+    geom_histogram(aes(y = ..density..), bins = 30, fill = "blue", alpha = 0.6) +
+    stat_function(fun = dnorm, args = list(mean = mean_val, sd = sd_val),
+                  col = "red", lwd = 1.2) +
+    labs(title = title, x = "Return", y = "Density") +
+    theme_minimal()
+}
+
+# Generate histograms for each exchange rate
+plots_simple <- lapply(names(simple_returns), function(col) {
+  plot_histogram(simple_returns[[col]], paste("Histogram of Simple Returns -", col))
+})
+
+plots_log <- lapply(names(log_returns), function(col) {
+  plot_histogram(log_returns[[col]], paste("Histogram of Log Returns -", col))
+})
+
+# Arrange plots in a grid
+grid.arrange(grobs = plots_simple, ncol = 2)
+grid.arrange(grobs = plots_log, ncol = 2)
+
+```
+
+### 5000 random samples
+
+9.  Generate 5000 random samples from a normal distribution that has the same mean and standard deviation as the NSE data log return. Obtain a density plot for the simulated returns. Compare the density with that of NSE data log return and comments on the similarities and differences between the two densities.
+
+```{r}
+# Load necessary library
+library(ggplot2)
+
+# Compute mean and standard deviation of the NSE log returns
+nse_mean <- mean(log_returns$NSE, na.rm = TRUE)  # Replace 'NSE' with the correct column
+nse_sd <- sd(log_returns$NSE, na.rm = TRUE)
+
+# Generate 5000 random samples from a normal distribution
+simulated_returns <- rnorm(2500, mean = nse_mean, sd = nse_sd)
+
+# Create a combined data frame
+density_data <- data.frame(
+  Returns = c(log_returns$NSE, simulated_returns),  # Replace 'NSE' with correct name
+  Type = rep(c("Actual NSE Log Returns", "Simulated Normal Data"), 
+             c(length(log_returns$NSE), length(simulated_returns)))
+)
+
+# Plot density comparison
+ggplot(density_data, aes(x = Returns, fill = Type)) +
+  geom_density(alpha = 0.5) +  # Transparent overlay
+  labs(title = "Density Plot: NSE Log Returns vs. Simulated Normal Data",
+       x = "Log Return", y = "Density") +
+  theme_minimal() +
+  scale_fill_manual(values = c("blue", "red"))  # Different colors for clarity
+
+```

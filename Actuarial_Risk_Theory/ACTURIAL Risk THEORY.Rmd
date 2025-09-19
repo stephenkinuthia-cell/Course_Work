@@ -1,0 +1,18 @@
+```{R}
+data()
+```
+```{R}
+diamonds
+```
+```{R}
+?diamonds
+```
+ 
+```{R}
+install.packages("tidyverse") 
+```
+
+```{R}
+x = " hellow world "
+print(x)
+```

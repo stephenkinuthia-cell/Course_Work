@@ -1,0 +1,152 @@
+---
+title: "FTSA LAB 3"
+output: html_document
+---
+
+```{r}
+# Load necessary libraries
+library(tseries)        # For ADF test and ARCH test
+library(FinTS)          # For ARCH effects test
+library(rugarch)        # For fitting ARCH/GARCH models
+library(forecast)       # For ACF and PACF plots
+library(readxl)
+```
+
+```{r}
+# Load data
+crypto_data <- readxl::read_excel(
+  "C:/Users/STEVE/OneDrive/Desktop/Copy of Crypto_data(1).xlsx", 
+  sheet = "Crypto currencies data"
+  )
+```
+```{r}
+# Convert Date column to Date format
+crypto_data$Date <- as.Date(crypto_data$Date)
+```
+```{r}
+# Select Litecoin prices and calculate log returns
+# Calculate log returns (keeping length consistent)
+crypto_data$Litecoin_return <- c(NA, diff(log(crypto_data$Litecoin)))
+
+```
+
+```{r}
+# Remove NA values
+returns <- na.omit(crypto_data$Litecoin_return)
+summary(returns)
+```
+
+```{r}
+# Plot returns
+plot(returns, type = "l", main = "Litecoin Log Returns", ylab = "Log Return", xlab = "Time")
+```
+
+```{r}
+# Check for ARCH effects using the ARCH LM test
+arch_test <- ArchTest(returns, lags = 5)
+arch_test
+```
+
+```{r}
+# Fit ARCH model
+arch_model <- garch(returns, order = c(1,0))  # ARCH(1) model
+summary(arch_model)
+```
+
+```{r}
+par(ask=FALSE)
+plot(arch_model)
+```
+
+```{r}
+install.packages(c("tidyverse", "quantmod", "TTR"))
+library(tidyverse)
+library(quantmod)
+library(TTR)
+
+```
+```{r}
+install.packages("readxl")
+library(readxl)
+
+# Load data from Excel
+crypto_data <- read_excel("C:/Users/STEVE/OneDrive/Desktop/Copy of Crypto_data(1).xlsx")
+
+# View first few rows
+head(crypto_data)
+
+
+```
+```{r}
+crypto_data <- crypto_data %>%
+  arrange(Date) %>%
+  mutate(across(-Date, ~ log(. / lag(.)), .names = "{.col}_Returns"))
+
+```
+
+```{r}
+crypto_data <- crypto_data %>%
+  mutate(across(ends_with("_Returns"), ~ rollapply(.x, width = 30, FUN = sd, fill = NA, align = "right"), .names = "{.col}_Volatility"))
+
+```
+
+```{r, warning=FALSE}
+library(ggplot2)
+library(tidyr)
+
+# Convert wide data to long format for ggplot
+crypto_volatility_long <- crypto_data %>%
+  select(Date, ends_with("_Volatility")) %>%
+  pivot_longer(cols = -Date, names_to = "Cryptocurrency", values_to = "Volatility")
+
+# Plot all cryptos' volatility in a single graph
+ggplot(crypto_volatility_long, aes(x = Date, y = Volatility, color = Cryptocurrency)) +
+  geom_line() +
+  labs(title = "30-Day Rolling Volatility of Cryptocurrencies",
+       x = "Date",
+       y = "Volatility") +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+
+
+```
+
+```{r, warning=FALSE}
+# Convert log returns to long format for plotting
+crypto_returns_long <- crypto_data %>%
+  select(Date, ends_with("_Returns")) %>%
+  pivot_longer(cols = -Date, names_to = "Cryptocurrency", values_to = "Returns")
+
+# Plot absolute log returns to check volatility clustering
+ggplot(crypto_returns_long, aes(x = Date, y = abs(Returns), color = Cryptocurrency)) +
+  geom_line() +
+  labs(title = "Volatility Clustering in Cryptocurrency Returns",
+       x = "Date",
+       y = "Absolute Log Returns") +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+
+```
+```{r}
+# List of cryptocurrency names based on volatility column names
+crypto_list <- crypto_data %>%
+  select(ends_with("_Volatility")) %>%
+  names()
+
+# Loop over each cryptocurrency and create a separate plot
+for (crypto in crypto_list) {
+  p <- ggplot(crypto_data, aes(x = Date, y = .data[[crypto]])) +
+    geom_line(color = "blue") +
+    labs(title = paste("30-Day Rolling Volatility of", gsub("_Volatility", "", crypto)),
+         x = "Date",
+         y = "Volatility") +
+    theme_minimal()
+  
+  # Save the plot as a PNG file
+  ggsave(filename = paste0(gsub("_Volatility", "", crypto), "_volatility_plot.png"), plot = p)
+}
+
+```
+
+
+

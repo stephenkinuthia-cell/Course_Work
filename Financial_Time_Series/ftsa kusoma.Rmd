@@ -1,0 +1,113 @@
+---
+title: "FTSA"
+author: "Stephen_Njoroge"
+date: "2025-04-04"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Step 1: Load Required Libraries
+
+```{r Libraries, echo=FALSE, message=FALSE, warning=FALSE}
+# Install if not already installed
+#install.packages("PerformanceAnalytics")
+
+# Load libraries
+library(tidyverse)
+library(quantmod)
+library(tseries)
+library(rugarch)
+library(PerformanceAnalytics)
+
+```
+
+## Step 2: Load Your Cryptocurrency Data
+
+```{r Load_data, echo=FALSE, message=FALSE, warning=FALSE}
+# Load Excel file
+library(readxl)
+
+crypto_data <- read_excel(
+  "C:\\Users\\STEVE\\OneDrive\\Desktop\\courses\\Copy of Crypto_data(1).xlsx")
+
+# Convert date column to Date format
+crypto_data$Date <- as.Date(crypto_data$Date)
+
+```
+
+```{r}
+head(crypto_data)
+```
+
+## Step 3: Calculate Log Returns
+
+```{r Litecoin_LogReturn, echo=FALSE, message=FALSE, warning=FALSE}
+# Remove NA from first row
+crypto_data <- na.omit(crypto_data)
+
+# Assume "Price" is the closing price of a cryptocurrency (e.g., Bitcoin)
+crypto_data_Litecoin <- crypto_data %>%
+  arrange(Date) %>%
+  mutate(Returns = log(Litecoin / lag(Litecoin)))  # Log returns calculation
+
+```
+
+## Step 4: Visualizing Volatility Clustering
+
+```{r Litecoin_Visual, echo=FALSE, message=FALSE, warning=FALSE}
+# Plot returns
+ggplot(crypto_data_Litecoin, aes(x = Date, y = Returns)) +
+  geom_line(color = "blue") +
+  labs(title = "Litecoin Log Returns", y = "Log Returns", x = "Date") +
+  theme_minimal()
+
+```
+
+## **Step 5: Check for Fat Tails (Leptokurtosis)**
+
+```{r echo=FALSE, message=FALSE, warning=FALSE}
+# Histogram of returns
+ggplot(crypto_data_Litecoin, aes(x = Returns)) +
+  geom_histogram(bins = 50, fill = "blue", alpha = 0.5, color = "black") +
+  labs(title = "Litecoin Distribution of Log Returns", x = "Log Returns", y = "Frequency") +
+  theme_minimal()
+
+# Test for normality
+jarque.bera.test(crypto_data$Returns)  # High p-value means normal, low p-value means fat tails
+
+```
+
+\
+
+## Step 6: Test for Leverage Effect (Asymmetry)
+
+```{r message=FALSE, warning=FALSE}
+# Scatter plot of past returns vs future volatility
+crypto_data <- crypto_data %>%
+  mutate(Volatility = rollapply(Returns^2, width = 30, FUN = mean, fill = NA, align = "right"))
+
+ggplot(crypto_data, aes(x = Returns, y = Volatility)) +
+  geom_point(alpha = 0.5) +
+  geom_smooth(method = "lm", color = "red") +
+  labs(title = "Leverage Effect: Returns vs Volatility", x = "Returns", y = "Future Volatility") +
+  theme_minimal()
+
+```
+
+If negative returns increase volatility more than positive ones, there’s a leverage effect!\
+
+## Step 7: Autocorrelation of Squared Returns
+
+```{r}
+# Check autocorrelation of returns
+acf(crypto_data$Returns, main = "Autocorrelation of Returns")
+
+# Check autocorrelation of squared returns (volatility clustering)
+acf(crypto_data$Returns^2, main = "Autocorrelation of Squared Returns")
+
+```
+
+If squared returns show significant autocorrelation, volatility is persistent!\

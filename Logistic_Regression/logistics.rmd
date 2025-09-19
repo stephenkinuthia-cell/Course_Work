@@ -1,0 +1,74 @@
+---
+title: "Untitled"
+author: "Stephen_Njoroge"
+date: "2024-08-02"
+output: html_document
+---
+
+title: "LOGISTIC REGRESSION"
+author: "Stephen_Njoroge"
+date: "2024-07-28"
+output: html_document
+---
+
+Applications of Analytics in the Banking Sector
+
+(i)increase revenue by cross selling and upselling.
+
+(ii)minimizing customers churn.
+   >customer churn -when customers leave your service.
+   it is a sign of failure for the industry.
+   Banking analytics helps in analyzing the customers’ past purchasing behavior, based on their habits, need, investments, etc., and accordingly customize their product to fulfill their need and make them happy and satisfied.
+   
+(iii)increasing customer acquisition.
+   >Creating or acquiring new customers is the top priority of every industry for their growth.
+   
+(iv)predicting Bank-loan default.
+ >loans are the biggest source of income for banks.
+ >
+ 
+ (v)predicting fraudlent activity.
+   >bank fraud:act of using illegal way inorder to receive money     from a bank.
+   Phishing:customers receive spam emails, through this email a              customer is required to uodate his banking details                where those phishing will try to get customers detail.
+   Credit/Debit card scam:occurs when an individual credit card is                          fraudlently used by another individual to                          purchase products.
+   checkscam:occur when a  check is are altered and duplicated                without the permission of the authorized person.
+   accounting fraud:deriberate falsification of financial records                    for purpose of financial gain.
+   identity fraud:illegal obtaining personal and financial details                   of an individual for the purpoer of financial                      gain.
+   money laundering:occut when a large amout of money is received                    and a true source of money is hidden so that                     them money sem to be received from a legal                        source.
+
+analytic help bank in predicting the probability of the fraundulent transactions and send the early warning signals so that preventive measures can be taken immediately and effectivelywhich will help bank from huge financial loss.
+
+
+Case Study: Predicting Bank-Loan Defaults with
+Logistic Regression Model
+
+logistic regression is a type of regression model where the dependent variable is binary and independent variable can be binary,continous,continous etc
+
+when the dependent variable has only two values then it can be considered as binomial logistic regression.
+
+logistic regression is used to model the data and describe the relationship between the dependent and independent variable.
+
+Logistic Regression Equation
+ 
+ ln(p/1-p)=Bo + B1X1+.....+BnXn
+ 
+   where ln(p/1-p) = logit function
+         X1,X2,....,XN = inependent variable.
+         BO = logistic regression model intercept.
+         B1,B2,....BN = logistic regression coefficient for n                            independent variables.
+         
+Odds
+
+odd ratio :prob of occurence of eventto the prob of occuence of              non event.
+odd ratio is computed as ratio of two events.
+
+Logistic Regression Curve
+logistic regression curve is s-shaped or sigmoidal curve.
+the curve displays the relationship between the dependent variable(y) and the independent variable(x).
+
+Logistic Regression Assumptions
+1. dependent variable must be discrete and mostly binary.
+2. it estimates the probability of occurence of events.
+3. it should not be overfitted or underfitted.
+4. all independent variable should be independent of each other 
+5. independent  variable mist be linearly relatedto the log odds

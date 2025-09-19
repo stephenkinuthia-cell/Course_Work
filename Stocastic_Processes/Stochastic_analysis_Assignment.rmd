@@ -1,0 +1,71 @@
+---
+  title: "SAS_3202 STOCHASTIC PROCESS"
+author: "S030-01-0627/2022"
+date: "2024-07-23"
+output: html_document
+---
+  
+  
+  Task 1: Three-State Markov Chain Model
+
+i) Construct a ‘markovchain’ object for the transition matrix
+```{r}
+# Defining states and transition matrix
+states <- c("H", "S", "D")
+transition_matrix <- matrix(c(0.98, 0.019, 0.001,
+                              0.2,  0.75,  0.05,
+                              0,    0,     1),
+                            nrow = 3, byrow = TRUE,
+                            dimnames = list(states, states))
+
+# Creating markovchain object
+transitions_markov <- new("markovchain", states = states, transitionMatrix = transition_matrix)
+transitions_markov
+```
+
+(ii) Probability of being sick after 2 weeks, given initially healthy
+```{r}
+# Initial state vector
+initial_state <- c(1, 0, 0) # initially healthy
+
+# Calculating state distribution after 2 weeks
+state_after_2_weeks <- initial_state %*% (transition_matrix ^ 2)
+prob_sick_2_weeks <- state_after_2_weeks[2]
+prob_sick_2_weeks
+```
+
+(iii) Probability of being sick at some point in the next 52 weeks
+```{r}
+# Calculate state distribution after 52 weeks
+state_after_52_weeks <- initial_state %*% (transition_matrix ^ 52)
+prob_sick_52_weeks <- state_after_52_weeks[2]
+prob_sick_52_weeks
+```
+
+(iv) Probability of remaining healthy for the entire year
+```{r}
+# Probability of remaining healthy for 52 weeks
+prob_healthy_year <- (transition_matrix[1, 1])^52
+prob_healthy_year
+```
+
+
+
+Task 2: Markov Chain on State Space {1, 2, 3}
+
+i) Construct an R function for the Markov chain object
+```{r}
+generate_markovchain <- function(p, q, r) {
+  transition_matrix <- matrix(c(p, 1 - p, 0,
+                                q, 0, 1 - q,
+                                0, r, 1 - r),
+                              nrow = 3, byrow = TRUE)
+  markovchain_obj <- new("markovchain", transitionMatrix = transition_matrix)
+  return(markovchain_obj)
+}
+
+# Test the function with p = 0.75, r = 0.25
+mc <- generate_markovchain(0.75, 0.5, 0.25)
+mc
+```
+

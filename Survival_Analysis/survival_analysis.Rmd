@@ -1,0 +1,37 @@
+---
+title: "10 wei-bull observations"
+
+output: html_document
+---
+```{r}
+# Set seed 
+set.seed(123)
+
+# Parameters for Weibull distribution
+lambda <- 3
+gamma <- 2.5    
+n <- 10        
+
+# Generate Wei-bull-distributed failure times
+times <- rweibull(n, shape = gamma, scale = 1 / lambda)
+
+# Generate a censoring time
+censoring_time <- runif(n)
+
+# Apply censoring
+status <- ifelse(times <= censoring_time, "No", "Yes")  
+times_observed <- pmin(times, censoring_time)           
+
+# Creating a data frame
+weibull_data <- data.frame(
+  Observation = 1:n, Value = round(times_observed, 2),
+  Censored = status
+  )
+
+
+library(knitr)
+kable(weibull_data, caption = 
+        "Generated Weibull observations and censoring status."
+      )
+
+```

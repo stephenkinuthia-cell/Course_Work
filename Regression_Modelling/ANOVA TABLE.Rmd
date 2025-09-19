@@ -1,0 +1,84 @@
+---
+title: "logistic"
+author: "Stephen_Njoroge"
+date: "2024-07-29"
+output: html_document
+---
+
+```{r}
+install.packages(c("quantmod", "tseries", "FinTS", "rugarch", "forecast"))
+
+```
+
+```{r}
+# Load necessary libraries
+library(quantmod)       # For downloading cryptocurrency prices
+library(tseries)        # For ADF test and ARCH test
+library(FinTS)          # For ARCH effects test
+library(rugarch)        # For fitting ARCH/GARCH models
+library(forecast)       # For ACF and PACF plots
+```
+
+```{r}
+install.packages("readxl")
+library(readxl)
+
+```
+
+```{r}
+# Specify the path to the Excel file
+data <- read_excel("C:/Users/STEVE/OneDrive/Desktop/Copy of Crypto_data(1).xlsx")
+
+# View the data
+head(data)
+
+```
+
+```{r}
+# Load data
+crypto_data <- readxl::read_excel(
+  "C:/Users/STEVE/OneDrive/Desktop/Copy of Crypto_data(1).xlsx", 
+  sheet = "Crypto currencies data"
+  )
+```
+```{r}
+# Convert Date column to Date format
+crypto_data$Date <- as.Date(crypto_data$Date)
+```
+```{r}
+# Select Litecoin prices and calculate log returns
+# Calculate log returns (keeping length consistent)
+crypto_data$Litecoin_return <- c(NA, diff(log(crypto_data$Litecoin)))
+
+```
+
+```{r}
+# Remove NA values
+returns <- na.omit(crypto_data$Litecoin_return)
+```
+
+```{r}
+summary(returns)
+```
+
+```{r}
+# Plot returns
+plot(returns, type = "l", main = "Litecoin Log Returns", ylab = "Log Return", xlab = "Time")
+```
+
+```{r}
+# Check for ARCH effects using the ARCH LM test
+arch_test <- ArchTest(returns, lags = 5)
+arch_test
+```
+
+```{r}
+# Fit ARCH model
+arch_model <- garch(returns, order = c(1,0))  # ARCH(1) model
+summary(arch_model)
+```
+
+```{r}
+plot(arch_model)
+```
+

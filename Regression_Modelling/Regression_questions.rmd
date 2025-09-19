@@ -1,0 +1,63 @@
+
+###Question 2
+
+#(i) a). Construct a scatterplot of the data with alcohol consumption on the x-axis.
+read.csv("C:\\Users\\STEVE\\OneDrive\\Desktop\\smoking_data.RData")
+alcohol
+cigarettes
+data2 <- data.frame(alcohol, cigarettes)
+data2
+ggplot(data2, aes(x = alcohol, y = cigarettes)) +
+  geom_point() +
+  labs(title = "Alcohol vs Cigarette Consumption", x = "Alcohol Consumption (litres/year)", y = "Cigarette Consumption (per year)") +
+  theme_minimal()
+
+
+#(b). Comment on the relationship between the data on alcohol and cigarette consumption based on your plot in part (i)(a).
+
+##Comments: The scatterplot provide a visual understanding of the relationship between alcohol and cigarette consumption.
+
+
+#(ii) Calculate Pearson’s correlation coefficient between the data on alcohol and cigarette consumption
+correlation <- cor(alcohol, cigarettes)
+correlation
+
+
+#(iii) Explain what the above code does and give a justification for its use.
+##Explanation: The code removes the 6th and 16th data points from both the alcohol and cigarettes vectors. 
+
+#(iv) a). Construct a scatterplot with alcohol consumption on the x-axis.
+read.csv("C:\\Users\\STEVE\\OneDrive\\Desktop\\smoking_data.RData")
+alcohol.2 <- alcohol [-c(6, 16)]
+cigarettes.2 <- cigarettes [-c(6, 16)]
+data2_mod <- data.frame(alcohol.2, cigarettes.2)
+ggplot(data2_mod, aes(x = alcohol.2, y = cigarettes.2)) +
+  geom_point() +
+  labs(title = "Modified Alcohol vs Cigarette Consumption", x = "Alcohol Consumption (litres/year)", y = "Cigarette Consumption (per year)") +
+  theme_minimal()
+
+
+#(b). Calculate Pearson's correlation coefficient between the new data on alcohol and cigarette consumption.
+correlation2 <- cor(alcohol.2, cigarettes.2)
+correlation2
+
+
+#(c). Comment on your answers in parts (ii) and (iv)(b).
+##Comments: correration between alcohol and cigarettes are stongly positive correlated after modifying the data.
+
+
+#(v) Perform a hypothesis test for the null hypothesis that Pearson's population correlation coefficient is equal to zero, against the alternative that it is positive. You should report the p-value of the test and a clear conclusion.
+test_result <- cor.test(alcohol.2, cigarettes.2, alternative="greater")
+test_result
+p_value_test <- test_result$p.value
+p_value_test
+
+
+#(vi) Comment on whether this report is justified based on your analysis in parts (iv) and (v).
+##Comments: reject null hypothesis that the correlation coefficient is zero since the p-value is less than 0.05
+
+
+
+
+
+

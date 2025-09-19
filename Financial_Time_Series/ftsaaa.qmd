@@ -1,0 +1,300 @@
+---
+title: "Survival Project"
+format: pdf
+editor: visual
+---
+
+### 1. Data Exploration
+
+– Checking missing values, summary statistics, distributions, etc
+
+#### 1. Load Necessary Libraries and Read Data
+
+```{r}
+# Load required libraries
+library(dplyr)
+library(ggplot2)
+library(survival)
+
+# Read the CSV file 
+df <- read.csv(
+  "C:\\Users\\STEVE\\OneDrive\\Desktop\\project_info\\HR_Analytics.csv",
+  stringsAsFactors = TRUE
+  )
+# View the first few rows
+head(df)
+
+```
+
+### **2. Check Dataset Structure and Summary**
+
+```{r}
+# Check the structure of the dataset
+str(df)
+
+# Summary statistics for numerical variables
+summary(df)
+
+# Check for missing values
+colSums(is.na(df))
+
+```
+
+\
+You can use the `psych::describe()` function or format `summary()` output into a **well-structured** table using `pander` or `kableExtra`.
+
+1.  **Option 1: Using `psych::describe()`** (More detailed and readable)
+
+```{r}
+
+library(psych)
+
+# Well-organized summary statistics
+describe(df %>% select(where(is.numeric)))
+
+```
+
+2.  Option 2: Using `dplyr` and `tidyverse` for a Clean Table
+
+```{r}
+library(dplyr)
+library(tibble)
+library(tidyverse)  # Loads tidyr, dplyr, ggplot2, etc.
+
+# Create a tidy summary of numeric variables
+df %>%
+  select(where(is.numeric)) %>%
+  summarise(across(everything(), list(
+    Min = min,
+    Q1 = ~quantile(., 0.25),
+    Median = median,
+    Mean = mean,
+    Q3 = ~quantile(., 0.75),
+    Max = max,
+    SD = sd
+  ), na.rm = TRUE)) %>%
+  pivot_longer(everything(), names_to = c("Variable", ".value"), names_sep = "_") %>%
+  as_tibble()
+
+
+```
+
+3.  Option 3: Using `kableExtra` for a Neat Table Output
+
+```{r}
+library(knitr)
+library(kableExtra)
+
+# Generate a clean summary table
+df_summary <- df %>%
+  select(where(is.numeric)) %>%
+  summarise(across(everything(), list(
+    Min = min,
+    Q1 = ~quantile(., 0.25),
+    Median = median,
+    Mean = mean,
+    Q3 = ~quantile(., 0.75),
+    Max = max,
+    SD = sd
+  ), na.rm = TRUE)) %>%
+  pivot_longer(everything(), names_to = c("Variable", ".value"), names_sep = "_") %>%
+  as_tibble()
+
+# Display table
+kable(df_summary, format = "html") %>%
+  kable_styling(full_width = FALSE, bootstrap_options = c("striped", "hover", "condensed"))
+
+
+```
+
+### **Which One to Use?**
+
+-   **Option 1 (`psych::describe()`)** – Quick and simple for statistical summaries.
+
+-   **Option 2 (`dplyr` and `tidyverse`)** – Neatly structured in **long format**.
+
+-   **Option 3 (`kableExtra`)** – Best for printing formatted tables in HTML reports (e.g., RMarkdown).
+
+#### 3. Check Data Types and Unique Values.
+
+To improve the readability and organization of the output, you can convert it into a **data frame** and display it in a structured format using `knitr::kable()` or `dplyr::glimpse()`.
+
+1.  Option 1: Using `dplyr` + `tibble` (Neat Console Output)
+
+```{r}
+library(dplyr)
+
+# Create a well-organized summary table
+df_info <- tibble(
+  Variable = names(df),
+  Data_Type = sapply(df, class),
+  Unique_Values = sapply(df, function(x) length(unique(x)))
+)
+
+# Print the table
+df_info
+
+
+```
+
+2.  Option 2: Using `knitr::kable()` (For Pretty Table Output)
+
+```{r}
+#| message: false
+#| warning: false
+library(knitr)
+library(kableExtra)
+
+# Display the table in a well-formatted way
+df_info %>%
+  kable(format = "html", caption = "Data Types and Unique Values") %>%
+  kable_styling(full_width = FALSE, bootstrap_options = c("striped", "hover", "condensed"))
+
+```
+
+3.  Option 3: Using `glimpse()` (Quick Summary)
+
+```{r}
+#| message: false
+#| warning: false
+glimpse(df)  # Gives a compact overview of data types
+
+```
+
+### **Which One to Use?**
+
+-   **Option 1 (`dplyr` + `tibble`)** – Best for console output.
+
+-   **Option 2 (`knitr::kable()`)** – Best for reports (RMarkdown/HTML tables).
+
+-   **Option 3 (`glimpse()`)** – Quick check of structure & types.
+
+#### 4. Visualize Attrition Distribution
+
+```{r}
+# Count of employees who left vs stayed
+ggplot(df, aes(x = Attrition)) + 
+  geom_bar(fill = "steelblue") +
+  theme_minimal() +
+  labs(title = "Attrition Count", x = "Attrition", y = "Count")
+
+```
+
+### **5. Check Correlations (For Numeric Variables)**
+
+```{r}
+#| message: false
+#| warning: false
+# Compute correlation matrix for numeric variables
+numeric_vars <- df %>% select(where(is.numeric))
+cor_matrix <- cor(numeric_vars, use = "complete.obs")
+
+# Display correlation heatmap
+library(corrplot)
+corrplot::corrplot(cor_matrix, method = "color", tl.cex = 0.7)
+
+```
+
+### **Estimating the Survival Function Using the Weibull Distribution in R**
+
+To estimate the **survival function** using the **Weibull distribution**, we will:
+
+1.  Fit a **Weibull survival model** using `survreg()`.
+
+2.  Extract the **scale and shape parameters** from the model.
+
+3.  Compute the **Weibull survival function**.
+
+4.  Plot the estimated survival function.
+
+5.  load data
+
+```{r}
+ #Read the CSV file 
+df <- read.csv(
+  "C:\\Users\\STEVE\\OneDrive\\Desktop\\project_info\\HR_Analytics.csv"
+  )
+head(df)
+```
+
+1\. Load Required Libraries
+
+```{r}
+# Load the required libraries
+library(survival)
+library(ggplot2)
+```
+
+```{r}
+head(df$Attrition)
+```
+
+2\. Define the Survival Object.
+
+```{r}
+# Convert Attrition into a binary event variable (1 = left, 0 = stayed)
+df$Attrition <- ifelse(df$Attrition == "Yes", 1, 0)
+
+# Define the survival object
+surv_obj <- Surv(time = df$YearsAtCompany, event = df$Attrition)
+
+```
+
+3\. Fit the Weibull Survival Model
+
+```{r}
+# Fit Weibull survival model
+weibull_model <- survreg(surv_obj ~ 1, data = df, dist = "weibull")
+
+# View model summary
+summary(weibull_model)
+
+```
+
+4\. Extract Weibull Parameters
+
+\\\[
+
+S(t) = e\^{-(t/\\lambda)\^\\beta}
+
+\\\]
+
+Where:
+
+\\(\\beta\\) = Shape parameter \\( \\frac{1}{\\text{scale}} \\)
+
+\\(\\lambda\\) = Scale parameter \\( e\^{\\text{Intercept}} \\)
+
+```{r}
+# Extract parameters
+scale_param <- weibull_model$scale   # Scale (σ)
+shape_param <- 1 / scale_param       # Shape (β)
+lambda <- exp(coef(weibull_model))   # Scale parameter λ
+
+# Print estimated parameters
+cat("Shape parameter (β):", shape_param, "\n")
+cat("Scale parameter (λ):", lambda, "\n")
+
+```
+
+5\. Estimate and Plot the Weibull Survival Function
+
+```{r}
+# Define time points for survival function estimation
+time_points <- seq(0, max(df$YearsAtCompany), length.out = 100)
+
+# Compute the survival function S(t) = exp(-(t/lambda)^beta)
+surv_estimates <- exp(- (time_points / lambda) ^ shape_param)
+
+# Create a data frame for plotting
+weibull_surv_df <- data.frame(Time = time_points, Survival_Probability = surv_estimates)
+
+# Plot Weibull Survival Function
+ggplot(weibull_surv_df, aes(x = Time, y = Survival_Probability)) +
+  geom_line(color = "blue", size = 1) +
+  theme_minimal() +
+  labs(title = "Estimated Weibull Survival Function",
+       x = "Time (Years at Company)",
+       y = "Survival Probability")
+
+```

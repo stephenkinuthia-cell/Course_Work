@@ -1,0 +1,160 @@
+---
+title: "STOCHASTIC PROCESS assignment"
+---
+
+| NAMES            | Reg_NO.           |
+|------------------|-------------------|
+| Stephen Kinuthia | S030-01-1927/2022 |
+| Nahashion Maina  | S030-01-1908/2022 |
+| Orange Wamucii   | S030-01-1907/2022 |
+
+question 1 (i)
+
+```{r}
+library(markovchain)
+states <- c("H", "S", "D")
+transition_matrix <- matrix(c(0.98, 0.019, 0.001,
+                              0.2,  0.75,  0.05,
+                              0,    0,     1),
+                            nrow = 3, byrow = TRUE,
+                            dimnames = list(states, states))
+                           
+
+transitions_markov <- new("markovchain", states = states, transitionMatrix = transition_matrix)
+transition_matrix
+```
+
+(ii) 
+
+```{r}
+
+initial_state <- c(1, 0, 0) 
+state_after_2_weeks <- initial_state %*% (transition_matrix ^ 2)
+prob_sick_2_weeks <- state_after_2_weeks[2]
+prob_sick_2_weeks
+```
+
+(iii) 
+
+```{r}
+state_after_52_weeks <- initial_state %*% (transition_matrix ^ 52)
+prob_sick_52_weeks <- state_after_52_weeks[2]
+prob_sick_52_weeks
+```
+
+(iv) 
+
+```{r}
+# Probability of remaining healthy for 52 weeks
+prob_healthy_year <- (transition_matrix[1, 1])^52
+prob_healthy_year
+```
+
+question 2
+
+(i) 
+
+```{r}
+generate_markovchain <- function(p, q, r) {
+  transition_matrix <- matrix(c(p, 1 - p, 0,
+                                q, 0, 1 - q,
+                                0, r, 1 - r),
+                              nrow = 3, byrow = TRUE)
+  markovchain_obj <- new("markovchain", 
+                         transitionMatrix = transition_matrix)
+  return(markovchain_obj)
+}
+
+mc <- generate_markovchain(0.75, 0.5, 0.25)
+mc
+```
+
+(ii) 
+
+```{r}
+stationary_distributions <- data.frame(q = seq(0.1, 0.9, by = 0.1),
+                                       state1 = numeric(9),
+                                       state2 = numeric(9),
+                                       state3 = numeric(9))
+
+for (i in 1:nrow(stationary_distributions)) {
+  q <- stationary_distributions$q[i]
+  mc <- generate_markovchain(0.75, q, 0.25)
+  stationary <- steadyStates(mc)
+  stationary_distributions[i, 2:4] <- stationary
+}
+
+stationary_distributions
+```
+
+(iii) 
+
+```{r}
+library(ggplot2)
+
+# Converting data to long format for plotting
+stationary_long <- reshape2::melt(stationary_distributions, id.vars = "q")
+
+ggplot(stationary_long, aes(x = q, y = value, color = variable)) +
+  geom_line() +
+  labs(title = "Stationary Distributions of Xt",
+       x = "q",
+       y = "Stationary Probability",
+       color = "State") +
+  theme_minimal()
+```
+
+question3
+
+(i) 
+
+```{r}
+zones <- c("North", "South", "West")
+zones
+```
+
+(ii) 
+
+```{r}
+transition_matrix <- matrix(c(0.3, 0.3, 0.4,
+                              0.4, 0.4, 0.2,
+                              0.5, 0.3, 0.2),
+                            nrow = 3, byrow = TRUE,
+                            dimnames = list(zones, zones))
+transition_matrix
+```
+
+(iii) 
+
+```{r}
+taxi_markov <- new("markovchain", states = zones,  
+                   transitionMatrix = transition_matrix)
+taxi_markov
+```
+
+(iv) 
+
+```{r}
+plot(taxi_markov)
+```
+
+(v) 
+
+```{r}
+initial_state <- c(1, 0, 0) # Initially in North
+
+
+state_after_2_trips <- initial_state %*% (transition_matrix ^ 2)
+prob_north_2_trips <- state_after_2_trips[1]
+prob_north_2_trips
+state_after_3_trips <- initial_state %*% (transition_matrix ^ 3)
+prob_north_3_trips <- state_after_3_trips[1]
+prob_north_3_trips
+```
+
+(vi) 
+
+```{r}
+stationary_state <- steadyStates(taxi_markov)
+stationary_state
+```
